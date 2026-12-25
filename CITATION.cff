@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use SPEC-NET in your research or engineering work, please cite it as below."
+title: "SPEC-NET: Speculation-Aware Cross-Layer Transport and Scheduling for Stateless MCP and A2A Multi-Agent Fabrics"
+type: software
+authors:
+  - family-names: Hatun
+    given-names: Halil İbrahim
+    affiliation: "Department of Computer Engineering, Dokuz Eylül University"
+version: 0.1.0
+date-released: "2026-12-17"
+license: MIT
+url: "https://github.com/Halil3509/spec-net"
+repository-code: "https://github.com/Halil3509/spec-net"
+keywords:
+  - MCP
+  - A2A
+  - QUIC
+  - HTTP/3
+  - speculative-execution
+  - multi-agent-systems
+  - congestion-control
+  - tail-latency

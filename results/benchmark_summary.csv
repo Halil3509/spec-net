@@ -1,0 +1,5 @@
+architecture,label,mean_ms,p50_ms,p95_ms,p99_ms,wasted_bw_pct,spec_admission_rate,spec_hit_rate
+stateful_mcp,Stateful MCP (HTTP/2-TCP),319.61,314.86,400.4,457.97,0.0,0.0,0.0
+stateless_mcp,Stateless MCP (HTTP/2-TCP),277.41,273.39,353.48,404.3,0.0,0.0,0.0
+naive_speculation,Naive Speculation (HTTP/2-TCP),281.35,257.98,441.69,535.53,24.49,1.0,0.7167
+spec_net,SPEC-NET (QUIC + ASCC),203.66,196.53,283.92,322.29,3.15,0.9237,0.6907

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPEC-NET — Cross-Layer Transport &amp; Scheduling Testbed</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">SN</div>
+      <div>
+        <h1>SPEC-NET</h1>
+        <p class="subtitle">Speculation-Aware Cross-Layer Transport for Stateless MCP &amp; A2A</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span id="ws-status" class="pill pill-muted">Connecting...</span>
+      <button id="theme-toggle" class="btn btn-ghost" title="Toggle light/dark theme">Dark Mode</button>
+    </div>
+  </header>
+
+  <section class="control-bar" aria-label="Simulation and Runtime Controls">
+    <div class="control-group">
+      <label for="arch-select">Transport Architecture</label>
+      <select id="arch-select">
+        <option value="spec_net" selected>SPEC-NET (QUIC + ASCC)</option>
+        <option value="naive_speculation">Naive Speculation (HTTP/2-TCP)</option>
+        <option value="stateless_mcp">Stateless MCP (HTTP/2-TCP)</option>
+        <option value="stateful_mcp">Stateful MCP (2025-11-25)</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label for="llm-select">LLM Backend</label>
+      <div class="inline-row">
+        <select id="llm-select">
+          <option value="mock" selected>Local Mock LLM (Zero-Key)</option>
+          <option value="ollama">Ollama (qwen2.5:1.5b)</option>
+          <option value="openai">OpenAI-Compatible API</option>
+        </select>
+        <button id="llm-config-toggle" class="btn btn-ghost btn-sm" type="button">Config</button>
+      </div>
+    </div>
+
+    <div class="control-group slider-group">
+      <label for="rho-slider">Link Utilization (&rho;): <strong id="rho-val">72%</strong></label>
+      <input id="rho-slider" type="range" min="0.20" max="0.95" step="0.01" value="0.72" />
+    </div>
+
+    <div class="control-group slider-group">
+      <label for="loss-slider">WAN Packet Loss: <strong id="loss-val">0.8%</strong></label>
+      <input id="loss-slider" type="range" min="0.0" max="0.03" step="0.001" value="0.008" />
+    </div>
+
+    <div class="control-group slider-group">
+      <label for="rtt-slider">Base WAN RTT: <strong id="rtt-val">22 ms</strong></label>
+      <input id="rtt-slider" type="range" min="5" max="120" step="1" value="22" />
+    </div>
+  </section>
+
+  <section id="llm-config-drawer" class="config-drawer hidden">
+    <div class="drawer-grid">
+      <div>
+        <label for="llm-base-url">OpenAI-Compatible Base URL</label>
+        <input id="llm-base-url" type="text" value="http://localhost:11434/v1" />
+      </div>
+      <div>
+        <label for="llm-model">Model Name</label>
+        <input id="llm-model" type="text" value="qwen2.5:1.5b" />
+      </div>
+      <div>
+        <label for="llm-api-key">API Key (Session Memory Only)</label>
+        <input id="llm-api-key" type="password" placeholder="Optional for local Ollama" />
+      </div>
+      <div class="drawer-actions">
+        <button id="llm-save-btn" class="btn btn-primary" type="button">Apply LLM Settings</button>
+      </div>
+    </div>
+    <p class="hint-text">
+      Local-first tip: Keep <code>Local Mock LLM</code> for zero-key deterministic demos, or run
+      <code>ollama pull qwen2.5:1.5b</code> and switch to Ollama for real local token-by-token speculation.
+    </p>
+  </section>
+
+  <main class="container">
+    <!-- Panel 1: Live 3-Lane Traffic & ASCC Gate Visualizer -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>1. Live Transport Lanes &amp; ASCC Smart Gate</h2>
+          <p class="card-desc">
+            Drag &rho; and packet-loss sliders above to watch QUIC 3-class isolation, ASCC threshold &tau;*(&rho;),
+            and HTTP/2-TCP Head-of-Line blocking react in real time.
+          </p>
+        </div>
+        <span id="arch-badge" class="pill pill-teal">SPEC-NET (QUIC + ASCC)</span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Mean Turn Latency</span>
+          <span id="kpi-mean" class="kpi-value">-- ms</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">p99 Tail Latency</span>
+          <span id="kpi-p99" class="kpi-value">-- ms</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">ASCC Threshold &tau;*(&rho;)</span>
+          <span id="kpi-tau" class="kpi-value">--</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Wasted Speculative BW</span>
+          <span id="kpi-bw" class="kpi-value">-- %</span>
+        </div>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="lane-canvas" width="1120" height="270"></canvas>
+      </div>
+    </section>
+
+    <!-- Panel 2: Interactive Agent Playground -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>2. Interactive Stateless MCP + A2A Agent Playground</h2>
+          <p class="card-desc">
+            Run a live multi-tool prompt to inspect streaming LLM tokens, Layer-7 speculative hits,
+            ASCC throttling, Read-Only Safety Gate rejections, and 0-RTT RESET_STREAM preemption.
+          </p>
+        </div>
+        <div id="agent-summary-pills" class="inline-row"></div>
+      </div>
+
+      <div class="preset-row">
+        <button class="btn btn-outline preset-btn" data-prompt="Check order #4821 inventory and ETA">
+          Order #4821 Inventory &amp; ETA (Speculative Hit)
+        </button>
+        <button class="btn btn-outline preset-btn" data-prompt="Investigate delayed order #9012 and trigger A2A logistics escalation">
+          Delayed Order #9012 + A2A Escalation (Divergence + RESET_STREAM)
+        </button>
+        <button class="btn btn-outline preset-btn" data-prompt="Issue refund for order #4821 — tests safety gate!">
+          Issue Refund #4821 (Read-Only Safety Gate)
+        </button>
+      </div>
+
+      <form id="agent-form" class="prompt-form">
+        <input
+          id="prompt-input"
+          type="text"
+          value="Check order #4821 inventory and ETA"
+          placeholder="Ask the agent to inspect an order, escalate a delay, or issue a refund..."
+          required
+        />
+        <button id="run-agent-btn" class="btn btn-primary" type="submit">Run Agent Turn</button>
+      </form>
+
+      <div class="split-grid">
+        <div class="pane">
+          <h3>Streaming LLM Output</h3>
+          <pre id="llm-output" class="stream-box">Click a preset or "Run Agent Turn" to watch live streaming reasoning and tool orchestration...</pre>
+        </div>
+        <div class="pane">
+          <h3>Cross-Layer Event Timeline</h3>
+          <div id="event-timeline" class="timeline-box">
+            <div class="empty-state">Events will stream here in real time over WebSocket (/ws/telemetry).</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel 3: One-Click Benchmark & Paper Reproducer -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>3. Four-Baseline Benchmark &amp; Paper Reproducer</h2>
+          <p class="card-desc">
+            Deterministic discrete-event reproduction (<code>SEED=20261214</code>) comparing Stateful MCP,
+            Stateless MCP, Naive Speculation, and SPEC-NET.
+          </p>
+        </div>
+        <div class="inline-row">
+          <select id="bench-trials">
+            <option value="500" selected>500 trials (Fast Preview)</option>
+            <option value="4000">4,000 trials (Full Paper Parity)</option>
+          </select>
+          <button id="run-bench-btn" class="btn btn-primary" type="button">Run 4-Baseline Comparison</button>
+          <button id="export-json-btn" class="btn btn-outline" type="button" disabled>Export JSON</button>
+          <button id="export-csv-btn" class="btn btn-outline" type="button" disabled>Export CSV</button>
+        </div>
+      </div>
+
+      <div id="bench-table-wrap" class="table-wrap hidden">
+        <table id="bench-table">
+          <thead>
+            <tr>
+              <th>Architecture</th>
+              <th>Mean (ms)</th>
+              <th>p50 (ms)</th>
+              <th>p95 (ms)</th>
+              <th>p99 (ms)</th>
+              <th>Wasted BW (%)</th>
+              <th>Spec Admission</th>
+              <th>Spec Hit Rate</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h3>End-to-End Turn Latency CDF</h3>
+          <canvas id="chart-cdf"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>Critical-Path Latency Decomposition</h3>
+          <canvas id="chart-decomp"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>p99 Tail Latency vs. WAN Packet Loss (0%–3%)</h3>
+          <canvas id="chart-loss"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>Wasted Speculative Bandwidth (%) vs. Utilization</h3>
+          <canvas id="chart-bw"></canvas>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
