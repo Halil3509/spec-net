@@ -45,7 +45,7 @@ dependencies = [
 Homepage = "https://github.com/Halil3509/spec-net"
 Repository = "https://github.com/Halil3509/spec-net"
 Issues = "https://github.com/Halil3509/spec-net/issues"
-Paper = "https://github.com/Halil3509/spec-net/blob/main/paper.pdf"
+Paper = "https://zenodo.org/records/25209569"
 
 [project.optional-dependencies]
 quic = [

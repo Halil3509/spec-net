@@ -4,16 +4,16 @@
 
 ### Speculation-Aware Cross-Layer Transport and Scheduling for Stateless MCP and A2A Multi-Agent Fabrics
 
-[![Paper PDF](https://img.shields.io/badge/Paper-PDF-b31b1b.svg?style=flat-square)](paper.pdf)
+[![Paper PDF](https://img.shields.io/badge/Paper-Zenodo-b31b1b.svg?style=flat-square)](https://zenodo.org/records/25209569)
 [![CI](https://img.shields.io/github/actions/workflow/status/Halil3509/spec-net/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/Halil3509/spec-net/actions/workflows/ci.yml)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776ab.svg?style=flat-square)](pyproject.toml)
-[![MCP 2026-07-28](https://img.shields.io/badge/Stateless%20MCP-2026--07--28-0d9488.svg?style=flat-square)](paper.pdf)
-[![A2A v1.0](https://img.shields.io/badge/A2A-v1.0-6366f1.svg?style=flat-square)](paper.pdf)
+[![MCP 2026-07-28](https://img.shields.io/badge/Stateless%20MCP-2026--07--28-0d9488.svg?style=flat-square)](https://zenodo.org/records/25209569)
+[![A2A v1.0](https://img.shields.io/badge/A2A-v1.0-6366f1.svg?style=flat-square)](https://zenodo.org/records/25209569)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=flat-square)](LICENSE)
 
 *Official paper, reference testbed, 4,000-trial discrete-event benchmark suite, and interactive QUIC/ASCC control plane for **"SPEC-NET: Speculation-Aware Cross-Layer Transport and Scheduling for Stateless MCP and A2A Multi-Agent Fabrics"** by **Halil İbrahim Hatun**.*
 
-[Read the Paper (PDF)](paper.pdf) · [Quickstart](#quickstart--reproducibility) · [Key Results](#key-empirical-results) · [Architecture](#system-architecture) · [Citation](#citation)
+[Zenodo Preprint](https://zenodo.org/records/25209569) · [Local PDF](paper.pdf) · [Quickstart](#quickstart--reproducibility) · [Key Results](#key-empirical-results) · [Architecture](#system-architecture) · [Citation](#citation)
 
 </div>
 
@@ -239,11 +239,12 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines and [SECURITY
 If you use SPEC-NET in your research or engineering work, please cite:
 
 ```bibtex
-@article{hatun2026specnet,
-  title   = {SPEC-NET: Speculation-Aware Cross-Layer Transport and Scheduling for Stateless MCP and A2A Multi-Agent Fabrics},
-  author  = {Hatun, Halil {\.I}brahim},
-  year    = {2026},
-  url     = {https://github.com/Halil3509/spec-net}
+@misc{hatun2026specnet,
+  title     = {SPEC-NET: Speculation-Aware Cross-Layer Transport and Scheduling for Stateless MCP and A2A Multi-Agent Fabrics},
+  author    = {Hatun, Halil {\.I}brahim},
+  year      = {2026},
+  publisher = {Zenodo},
+  url       = {https://zenodo.org/records/25209569}
 }
 ```
 
